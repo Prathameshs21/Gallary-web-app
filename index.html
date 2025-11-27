@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dog Gallery - Advanced Breed Explorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8B4513;
+            --primary-light: #A0522D;
+            --secondary: #FFD700;
+            --bg-light: #FFF8F0;
+            --bg-dark: #1a1a1a;
+            --text-dark: #333;
+            --text-light: #f0f0f0;
+            --border: #e0e0e0;
+            --success: #4CAF50;
+            --error: #f44336;
+            --transition: all 0.3s ease;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        body.dark-mode {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .navbar h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-button {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .nav-button:hover {
+            background: rgba(255,255,255,0.35);
+            transform: translateY(-2px);
+        }
+
+        .nav-button.active {
+            background: var(--secondary);
+            color: #333;
+        }
+
+        .dark-toggle {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dark-toggle:hover {
+            background: rgba(255,255,255,0.35);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .search-bar {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 2rem;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139,69,19,0.1);
+        }
+
+        .filter-sort {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn, .sort-btn {
+            padding: 0.7rem 1.4rem;
+            border: 2px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        body.dark-mode .filter-btn, body.dark-mode .sort-btn {
+            background: var(--bg-dark);
+            border-color: var(--primary-light);
+            color: var(--text-light);
+        }
+
+        .filter-btn:hover, .sort-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .filter-btn.active, .sort-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .recent-section {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .recent-section h2 {
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .recent-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+            scroll-behavior: smooth;
+        }
+
+        .recent-breed {
+            flex-shrink: 0;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            min-width: 150px;
+            text-align: center;
+        }
+
+        body.dark-mode .recent-breed {
+            background: #333;
+        }
+
+        .recent-breed:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .breeds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .breed-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .breed-card {
+            background: #333;
+        }
+
+        .breed-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .breed-card-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            overflow: hidden;
+        }
+
+        .breed-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .breed-card-content {
+            padding: 1rem;
+        }
+
+        .breed-card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: capitalize;
+        }
+
+        .breed-card-subtitle {
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        body.dark-mode .breed-card-subtitle {
+            color: #aaa;
+        }
+
+        .spinner {
+            border: 4px solid rgba(139,69,19,0.1);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow: auto;
+            position: relative;
+            animation: slideUp 0.3s ease;
+            pointer-events: auto;
+        }
+
+        body.dark-mode .modal-content {
+            background: #333;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            z-index: 10;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: rgba(0,0,0,0.7);
+        }
+
+        .breed-detail {
+            padding: 2rem;
+        }
+
+        .breed-detail h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            text-transform: capitalize;
+        }
+
+        .images-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .image-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #f5f5f5;
+            aspect-ratio: 1;
+        }
+
+        body.dark-mode .image-card {
+            background: #444;
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: zoom-in;
+            transition: var(--transition);
+        }
+
+        .image-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .image-actions {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            padding: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            transform: translateY(100%);
+            transition: var(--transition);
+            pointer-events: none;
+        }
+
+        .image-card:hover .image-actions {
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .img-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .img-btn:hover {
+            background: rgba(255,255,255,0.4);
+            transform: scale(1.1);
+        }
+
+        .img-btn.liked {
+            color: #ff4444;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .pagination button {
+            padding: 0.6rem 1rem;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text-dark);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        body.dark-mode .pagination button {
+            background: #333;
+            color: var(--text-light);
+            border-color: #555;
+        }
+
+        .pagination button:hover, .pagination button.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .liked-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .liked-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .liked-card {
+            background: #333;
+        }
+
+        .liked-card-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .liked-card-content {
+            padding: 1rem;
+        }
+
+        .liked-card-content h3 {
+            margin-bottom: 0.5rem;
+            text-transform: capitalize;
+        }
+
+        .liked-card-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .liked-card-actions button {
+            flex: 1;
+            padding: 0.6rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .unlike-btn {
+            background: #ff4444;
+            color: white;
+        }
+
+        .unlike-btn:hover {
+            background: #cc0000;
+        }
+
+        .share-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .share-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--success);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideInRight 0.3s ease;
+            z-index: 2000;
+            max-width: 300px;
+        }
+
+        .toast.error {
+            background: var(--error);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #999;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state button {
+            padding: 0.8rem 1.6rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .empty-state button:hover {
+            background: var(--primary-light);
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: var(--error);
+            padding: 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        body.dark-mode .error-message {
+            background: rgba(244, 67, 54, 0.15);
+        }
+
+        .error-message button {
+            background: var(--error);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .api-status {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            background: var(--primary);
+            color: white;
+            padding: 0.6rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            z-index: 500;
+        }
+
+        .api-status.connected {
+            background: var(--success);
+        }
+
+        .api-status.disconnected {
+            background: var(--error);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .navbar h1 {
+                font-size: 1.3rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .breeds-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 1rem;
+            }
+
+            .images-gallery {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .filter-sort {
+                gap: 0.5rem;
+            }
+
+            .filter-btn, .sort-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .modal-content {
+                max-width: 95%;
+                max-height: 95vh;
+            }
+
+            .breed-detail {
+                padding: 1rem;
+            }
+
+            .breed-detail h2 {
+                font-size: 1.5rem;
+            }
+
+            .toast {
+                right: 1rem;
+                left: 1rem;
+                bottom: 1rem;
+            }
+
+            .dark-toggle {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                gap: 0.5rem;
+            }
+
+            .nav-controls {
+                gap: 0.5rem;
+            }
+
+            .nav-button {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.85rem;
+            }
+
+            .breeds-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>🐕 Dog Gallery</h1>
+        <div class="nav-controls">
+            <button class="nav-button active" data-page="home">Home</button>
+            <button class="nav-button" data-page="liked">❤️ Liked</button>
+            <button class="dark-toggle" id="darkToggle">🌙</button>
+        </div>
+    </nav>
+
+    <div id="apiStatus" class="api-status disconnected">🔌 Offline Mode</div>
+
+    <div class="container">
+        <section id="home" class="section active">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search dog breeds...">
+            </div>
+
+            <div class="filter-sort">
+                <button class="filter-btn active" data-filter="all">All Breeds</button>
+                <button class="filter-btn" data-filter="liked">Liked Breeds</button>
+                <button class="filter-btn" data-filter="recent">Recently Viewed</button>
+                <button class="sort-btn active" data-sort="name-asc">A-Z</button>
+                <button class="sort-btn" data-sort="name-desc">Z-A</button>
+                <button class="sort-btn" data-sort="likes-desc">Most Liked</button>
+            </div>
+
+            <div id="recentSection" class="recent-section" style="display:none;">
+                <h2>Recently Viewed Breeds</h2>
+                <div class="recent-scroll" id="recentScroll"></div>
+            </div>
+
+            <div id="loadingHome" class="spinner" style="display:none;"></div>
+            <div id="errorHome" style="display:none;"></div>
+            <div id="breedsGrid" class="breeds-grid"></div>
+            <div id="pagination" class="pagination"></div>
+        </section>
+
+        <section id="liked" class="section">
+            <h2 style="margin-bottom: 1rem;">Your Liked Images</h2>
+            <div id="likedLoading" class="spinner" style="display:none;"></div>
+            <div id="likedContent"></div>
+        </section>
+    </div>
+
+    <div id="breedModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal(this)">✕</button>
+            <div id="breedDetail"></div>
+        </div>
+    </div>
+
+    <div id="imageZoomModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <button class="modal-close" onclick="closeModal(this)">✕</button>
+            <img id="zoomImage" src="" style="width: 100%; height: auto; border-radius: 8px;">
+        </div>
+    </div>
+
+    <div id="toastContainer"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/api';
+        let apiConnected = false;
+
+        const state = {
+            breeds: [],
+            likedImages: new Set(),
+            recentlyViewed: [],
+            currentFilter: 'all',
+            currentSort: 'name-asc',
+            searchQuery: '',
+            currentPage: 1,
+            itemsPerPage: 12,
+            darkMode: localStorage.getItem('darkMode') === 'true'
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDarkMode();
+            setupEventListeners();
+            checkAPIConnection();
+            loadBreeds();
+            loadLikedImages();
+            loadRecentlyViewed();
+            checkURLParams();
+        });
+
+        function closeModal(btn) {
+            btn.closest('.modal').classList.remove('active');
+        }
+
+        async function checkAPIConnection() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (response.ok) {
+                    apiConnected = true;
+                    updateAPIStatus(true);
+                    console.log('✅ Connected to FastAPI backend');
+                }
+            } catch (error) {
+                apiConnected = false;
+                updateAPIStatus(false);
+                console.log('⚠️ Backend not available - using localStorage mode');
+            }
+        }
+
+        function updateAPIStatus(connected) {
+            const status = document.getElementById('apiStatus');
+            if (connected) {
+                status.textContent = '✅ Backend Connected';
+                status.classList.add('connected');
+                status.classList.remove('disconnected');
+            } else {
+                status.textContent = '🔌 Offline Mode';
+                status.classList.remove('connected');
+                status.classList.add('disconnected');
+            }
+        }
+
+        function initDarkMode() {
+            if (state.darkMode) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('darkToggle').textContent = '☀️';
+            }
+        }
+
+        document.getElementById('darkToggle').addEventListener('click', () => {
+            state.darkMode = !state.darkMode;
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', state.darkMode);
+            document.getElementById('darkToggle').textContent = state.darkMode ? '☀️' : '🌙';
+        });
+
+        function setupEventListeners() {
+            document.querySelectorAll('[data-page]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const page = e.target.dataset.page;
+                    switchPage(page);
+                });
+            });
+
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.toLowerCase();
+                state.currentPage = 1;
+                renderBreeds();
+            });
+
+            document.querySelectorAll('[data-filter]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    state.currentFilter = e.target.dataset.filter;
+                    state.currentPage = 1;
+                    renderBreeds();
+                });
+            });
+
+            document.querySelectorAll('[data-sort]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('[data-sort]').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    state.currentSort = e.target.dataset.sort;
+                    state.currentPage = 1;
+                    renderBreeds();
+                });
+            });
+
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) modal.classList.remove('active');
+                });
+            });
+        }
+
+        async function loadBreeds() {
+            try {
+                document.getElementById('loadingHome').style.display = 'block';
+                const response = await fetch('https://dog.ceo/api/breeds/list/all');
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    state.breeds = Object.keys(data.message).map(name => ({ name, image: null }));
+                    // Preload images for first batch of breeds
+                    for (let i = 0; i < Math.min(12, state.breeds.length); i++) {
+                        const breed = state.breeds[i];
+                        try {
+                            const imgResponse = await fetch(`https://dog.ceo/api/breed/${breed.name}/images`);
+                            const imgData = await imgResponse.json();
+                            if (imgData.status === 'success' && imgData.message.length > 0) {
+                                breed.image = imgData.message[0];
+                            }
+                        } catch (e) {}
+                    }
+                    renderBreeds();
+                }
+            } catch (error) {
+                showError('Failed to load breeds', 'loadingHome', 'errorHome');
+            }
+        }
+
+        function renderBreeds() {
+            let filtered = state.breeds;
+
+            if (state.searchQuery) {
+                filtered = filtered.filter(b => b.name.includes(state.searchQuery));
+            }
+
+            if (state.currentFilter === 'liked') {
+                filtered = filtered.filter(b => {
+                    return [...state.likedImages].some(img => img.startsWith(b.name + '-'));
+                });
+            } else if (state.currentFilter === 'recent') {
+                filtered = filtered.filter(b => state.recentlyViewed.includes(b.name));
+            }
+
+            if (state.currentSort === 'name-asc') {
+                filtered.sort((a, b) => a.name.localeCompare(b.name));
+            } else if (state.currentSort === 'name-desc') {
+                filtered.sort((a, b) => b.name.localeCompare(a.name));
+            } else if (state.currentSort === 'likes-desc') {
+                filtered.sort((a, b) => {
+                    const countA = [...state.likedImages].filter(img => img.startsWith(a.name + '-')).length;
+                    const countB = [...state.likedImages].filter(img => img.startsWith(b.name + '-')).length;
+                    return countB - countA;
+                });
+            }
+
+            const totalPages = Math.ceil(filtered.length / state.itemsPerPage);
+            const start = (state.currentPage - 1) * state.itemsPerPage;
+            const end = start + state.itemsPerPage;
+            const paged = filtered.slice(start, end);
+
+            const grid = document.getElementById('breedsGrid');
+            grid.innerHTML = paged.map(breed => `
+                <div class="breed-card" onclick="openBreedDetail('${breed.name}')">
+                    <div class="breed-card-image">
+                        ${breed.image ? `<img src="${breed.image}" alt="${breed.name}">` : '🐕'}
+                    </div>
+                    <div class="breed-card-content">
+                        <div class="breed-card-title">${breed.name}</div>
+                        <div class="breed-card-subtitle">${[...state.likedImages].some(img => img.startsWith(breed.name + '-')) ? '❤️ Liked' : 'Click to view'}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            renderPagination(totalPages);
+            document.getElementById('loadingHome').style.display = 'none';
+        }
+
+        function renderPagination(totalPages) {
+            const pagination = document.getElementById('pagination');
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            if (state.currentPage > 1) {
+                html += `<button onclick="goToPage(${state.currentPage - 1})">← Prev</button>`;
+            }
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === state.currentPage) {
+                    html += `<button class="active">${i}</button>`;
+                } else if (i <= 2 || i >= totalPages - 1 || Math.abs(i - state.currentPage) <= 1) {
+                    html += `<button onclick="goToPage(${i})">${i}</button>`;
+                } else if (i === 3 || i === totalPages - 2) {
+                    html += `<span>...</span>`;
+                }
+            }
+
+            if (state.currentPage < totalPages) {
+                html += `<button onclick="goToPage(${state.currentPage + 1})">Next →</button>`;
+            }
+
+            pagination.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            state.currentPage = page;
+            renderBreeds();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function openBreedDetail(breedName) {
+            const modal = document.getElementById('breedModal');
+            const detail = document.getElementById('breedDetail');
+            detail.innerHTML = '<div class="spinner"></div>';
+            modal.classList.add('active');
+
+            trackViewedBreed(breedName);
+
+            try {
+                const response = await fetch(`https://dog.ceo/api/breed/${breedName}/images`);
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    const images = data.message.slice(0, 10);
+                    detail.innerHTML = `
+                        <div class="breed-detail">
+                            <h2>${breedName}</h2>
+                            <div class="images-gallery">
+                                ${images.map((img, idx) => `
+                                    <div class="image-card">
+                                        <img src="${img}" alt="${breedName}" onclick="zoomImage(event, '${img}')">
+                                        <div class="image-actions">
+                                            <button class="img-btn ${isImageLiked(breedName, idx) ? 'liked' : ''}" onclick="toggleLike(event, '${breedName}', ${idx}, '${img}')">❤️</button>
+                                            <button class="img-btn" onclick="shareImage(event, '${breedName}', ${idx})">📤</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                detail.innerHTML = `
+                    <div class="error-message">
+                        Failed to load images
+                        <button onclick="openBreedDetail('${breedName}')">Retry</button>
+                    </div>
+                `;
+            }
+        }
+
+        function isImageLiked(breed, index) {
+            return state.likedImages.has(`${breed}-${index}`);
+        }
+
+        async function toggleLike(event, breed, index, imageUrl) {
+            event.stopPropagation();
+            const key = `${breed}-${index}`;
+            const isLiked = state.likedImages.has(key);
+
+            if (apiConnected) {
+                if (isLiked) {
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/likes`, {
+                            method: 'DELETE',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ breed: breed, image_index: index })
+                        });
+                        if (response.ok) {
+                            state.likedImages.delete(key);
+                            saveLikedImages();
+                        }
+                    } catch (error) {
+                        console.error('Error unliking:', error);
+                    }
+                } else {
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/likes`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ breed: breed, image_index: index, image_url: imageUrl })
+                        });
+                        if (response.ok) {
+                            state.likedImages.add(key);
+                            saveLikedImages();
+                        }
+                    } catch (error) {
+                        console.error('Error liking:', error);
+                    }
+                }
+            } else {
+                if (isLiked) {
+                    state.likedImages.delete(key);
+                } else {
+                    state.likedImages.add(key);
+                }
+                saveLikedImages();
+            }
+
+            renderBreeds();
+            document.querySelectorAll('.image-card .img-btn').forEach(btn => {
+                if (btn.textContent === '❤️') {
+                    if (isImageLiked(breed, index)) {
+                        btn.classList.add('liked');
+                    } else {
+                        btn.classList.remove('liked');
+                    }
+                }
+            });
+
+            showToast(state.likedImages.has(key) ? 'Image liked! ❤️' : 'Removed from likes');
+        }
+
+        function saveLikedImages() {
+            localStorage.setItem('likedImages', JSON.stringify([...state.likedImages]));
+        }
+
+        async function loadLikedImages() {
+            if (apiConnected) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/likes`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        state.likedImages = new Set(data.likes.map(like => `${like.breed}-${like.image_index}`));
+                    }
+                } catch (error) {
+                    console.error('Error loading likes:', error);
+                    loadLikedImagesLocal();
+                }
+            } else {
+                loadLikedImagesLocal();
+            }
+        }
+
+        function loadLikedImagesLocal() {
+            const saved = localStorage.getItem('likedImages');
+            if (saved) {
+                state.likedImages = new Set(JSON.parse(saved));
+            }
+        }
+
+        function shareImage(event, breed, index) {
+            event.stopPropagation();
+            const url = `${window.location.origin}${window.location.pathname}?breed=${breed}&img=${index}`;
+            const text = `Check out this amazing ${breed} on Dog Gallery!`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Dog Gallery',
+                    text: text,
+                    url: url
+                }).catch(err => console.log('Share cancelled'));
+            } else {
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('Link copied to clipboard! 📋');
+                });
+            }
+        }
+
+        function zoomImage(event, src) {
+            event.stopPropagation();
+            document.getElementById('zoomImage').src = src;
+            document.getElementById('imageZoomModal').classList.add('active');
+        }
+
+        async function trackViewedBreed(breed) {
+            state.recentlyViewed = state.recentlyViewed.filter(b => b !== breed);
+            state.recentlyViewed.unshift(breed);
+            if (state.recentlyViewed.length > 5) {
+                state.recentlyViewed.pop();
+            }
+            saveRecentlyViewed();
+            renderRecentBreeds();
+
+            if (apiConnected) {
+                try {
+                    await fetch(`${API_BASE_URL}/viewed`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ breed: breed })
+                    });
+                } catch (error) {
+                    console.error('Error tracking view:', error);
+                }
+            }
+        }
+
+        function saveRecentlyViewed() {
+            localStorage.setItem('recentlyViewed', JSON.stringify(state.recentlyViewed));
+        }
+
+        async function loadRecentlyViewed() {
+            if (apiConnected) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/viewed`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        state.recentlyViewed = data.viewed_breeds.map(vb => vb.breed);
+                    }
+                } catch (error) {
+                    console.error('Error loading viewed:', error);
+                    loadRecentlyViewedLocal();
+                }
+            } else {
+                loadRecentlyViewedLocal();
+            }
+            renderRecentBreeds();
+        }
+
+        function loadRecentlyViewedLocal() {
+            const saved = localStorage.getItem('recentlyViewed');
+            if (saved) {
+                state.recentlyViewed = JSON.parse(saved);
+            }
+        }
+
+        function renderRecentBreeds() {
+            const section = document.getElementById('recentSection');
+            const scroll = document.getElementById('recentScroll');
+
+            if (state.recentlyViewed.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            scroll.innerHTML = state.recentlyViewed.map(breed => `
+                <div class="recent-breed" onclick="openBreedDetail('${breed}')">
+                    ${breed}
+                </div>
+            `).join('');
+        }
+
+        function switchPage(page) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(page).classList.add('active');
+            document.querySelectorAll('[data-page]').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-page="${page}"]`).classList.add('active');
+
+            if (page === 'liked') {
+                renderLikedImages();
+            }
+        }
+
+        function renderLikedImages() {
+            const content = document.getElementById('likedContent');
+
+            if (state.likedImages.size === 0) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No liked images yet</h3>
+                        <p>Start exploring and liking your favorite dog images!</p>
+                        <button onclick="switchPage('home')">Browse Breeds</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const likedArray = [...state.likedImages];
+            content.innerHTML = `
+                <div class="liked-grid">
+                    ${likedArray.map(key => {
+                        const [breed, index] = key.split('-');
+                        return `
+                            <div class="liked-card">
+                                <img class="liked-card-img" src="" alt="${breed}">
+                                <div class="liked-card-content">
+                                    <h3>${breed}</h3>
+                                    <div class="liked-card-actions">
+                                        <button class="unlike-btn" onclick="removeLike('${key}')">Unlike</button>
+                                        <button class="share-btn" onclick="shareLiked('${key}')">Share</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            likedArray.forEach(key => {
+                const [breed, index] = key.split('-');
+                fetch(`https://dog.ceo/api/breed/${breed}/images`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.status === 'success' && data.message[index]) {
+                            const imgs = document.querySelectorAll(`.liked-grid .liked-card-img[src=""]`);
+                            if (imgs.length > 0) {
+                                imgs[0].src = data.message[index];
+                            }
+                        }
+                    });
+            });
+        }
+
+        function removeLike(key) {
+            state.likedImages.delete(key);
+            saveLikedImages();
+            renderLikedImages();
+            renderBreeds();
+            showToast('Removed from likes');
+        }
+
+        function shareLiked(key) {
+            const [breed, index] = key.split('-');
+            shareImage(null, breed, parseInt(index));
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'error' ? 'error' : ''}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        function showError(message, loadingId, errorId) {
+            const loading = document.getElementById(loadingId);
+            const error = document.getElementById(errorId);
+            if (loading) loading.style.display = 'none';
+            if (error) {
+                error.innerHTML = `
+                    <div class="error-message">
+                        ${message}
+                        <button onclick="location.reload()">Retry</button>
+                    </div>
+                `;
+                error.style.display = 'block';
+            }
+            showToast(message, 'error');
+        }
+
+        function checkURLParams() {
+            const params = new URLSearchParams(window.location.search);
+            const breed = params.get('breed');
+            const img = params.get('img');
+
+            if (breed) {
+                setTimeout(() => {
+                    openBreedDetail(breed);
+                }, 500);
+            }
+        }
+    </script>
+</body>
+</html>
